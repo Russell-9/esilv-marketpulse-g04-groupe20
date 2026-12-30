@@ -32,10 +32,12 @@ app.layout = html.Div(
 
 
 def indicator(title, text):
+    """One metric block: a title and its value."""
     return html.Div([html.H3(title), html.P(text)])
 
 
 def build_figure(snapshot):
+    """Base 100 chart of the instrument and the benchmark."""
     figure = go.Figure()
     for key, meta in (
         ("instrument_base_100", snapshot["instrument"]),
@@ -59,6 +61,7 @@ def build_figure(snapshot):
 
 
 def render(snapshot):
+    """Turn a snapshot into the page content (context, performance, risk, chart)."""
     instrument = snapshot["instrument"]
     benchmark = snapshot["benchmark"]
     i_ticker = instrument["ticker"]
@@ -93,6 +96,7 @@ def render(snapshot):
     Input("refresh", "n_intervals"),
 )
 def update(instrument_ticker, _n_intervals):
+    """Rebuild the page when the dropdown changes or the interval fires."""
     try:
         snapshot = build_market_snapshot(instrument_ticker)
     except Exception as error:  # never crash the page: show the problem instead

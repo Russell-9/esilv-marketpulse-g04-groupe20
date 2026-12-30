@@ -69,6 +69,7 @@ def calculate_daily_returns(prices):
 
 
 def calculate_volatility(prices, periods_per_year=252):
+    """Annualised volatility in %: std of daily returns (n - 1) times sqrt(252)."""
     returns = [row["return"] for row in calculate_daily_returns(prices)]
     if len(returns) < 2:
         raise ValueError("need at least 3 prices to compute volatility")
@@ -80,6 +81,7 @@ def calculate_volatility(prices, periods_per_year=252):
 
 
 def calculate_max_drawdown(prices):
+    """Worst fall in % from the highest close seen so far (0 or negative)."""
     if not prices:
         raise ValueError("prices must not be empty")
 

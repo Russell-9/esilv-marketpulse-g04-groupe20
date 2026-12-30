@@ -21,6 +21,7 @@ INTERVAL_LABEL = "Daily"
 
 
 def build_market_snapshot(instrument_ticker="AAPL"):
+    """Fetch, align and analyse one instrument vs the benchmark."""
     if instrument_ticker not in INSTRUMENTS:
         raise ValueError(f"Unknown instrument: {instrument_ticker}")
 
@@ -65,6 +66,7 @@ def build_market_snapshot(instrument_ticker="AAPL"):
 
 
 def main():
+    """Terminal version of the market monitor."""
     snapshot = build_market_snapshot()
 
     instrument = snapshot["instrument"]

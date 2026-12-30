@@ -40,6 +40,22 @@ performance = html.Div(
     ]
 )
 
+risk = html.Div(
+    [
+        html.H2("Risk"),
+        indicator(
+            "Annualised Volatility",
+            f"{instrument['ticker']}: {snapshot['instrument_volatility']:.2f}% | "
+            f"{benchmark['ticker']}: {snapshot['benchmark_volatility']:.2f}%",
+        ),
+        indicator(
+            "Max Drawdown",
+            f"{instrument['ticker']}: {snapshot['instrument_max_drawdown']:.2f}% | "
+            f"{benchmark['ticker']}: {snapshot['benchmark_max_drawdown']:.2f}%",
+        ),
+    ]
+)
+
 figure = go.Figure()
 for series, meta in ((instrument_base_100, instrument), (benchmark_base_100, benchmark)):
     figure.add_trace(
@@ -61,6 +77,7 @@ app.layout = html.Div(
         html.H1("MarketPulse"),
         context,
         performance,
+        risk,
         dcc.Graph(figure=figure),
     ]
 )

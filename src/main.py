@@ -4,8 +4,10 @@ from pathlib import Path
 from analytics import (
     align_series,
     calculate_base_100,
+    calculate_max_drawdown,
     calculate_period_return,
     calculate_relative_performance,
+    calculate_volatility,
 )
 from providers.bloomberg_provider import fetch_bloomberg_prices, provider_label
 
@@ -56,6 +58,10 @@ def build_market_snapshot():
         ),
         "instrument_base_100": calculate_base_100(aligned_instrument),
         "benchmark_base_100": calculate_base_100(aligned_benchmark),
+        "instrument_volatility": calculate_volatility(aligned_instrument),
+        "benchmark_volatility": calculate_volatility(aligned_benchmark),
+        "instrument_max_drawdown": calculate_max_drawdown(aligned_instrument),
+        "benchmark_max_drawdown": calculate_max_drawdown(aligned_benchmark),
     }
 
 

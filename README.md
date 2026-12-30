@@ -1,7 +1,7 @@
 # MarketPulse - Team g04-t20
 
-MarketPulse compares one instrument with its benchmark over the same period and
-frequency, then shows the same result in the terminal and in a Dash dashboard.
+MarketPulse is a market monitor: pick an instrument, compare it with the S&P 500,
+and see its prices, performance and risk in a Dash dashboard that refreshes itself.
 
 ## Team
 
@@ -9,52 +9,55 @@ frequency, then shows the same result in the terminal and in a Dash dashboard.
 |---|---|
 | Russell FOLEFACK ZEBAZE | @Russell-9 |
 | Kavinthan RASENTHIRAM | @kavinthanrasenthiram |
-| Lina ABBES | @abbeslina-create |
 
-## Market comparison
+Lina ABBES (@abbeslina-create) contributed to the labs and checkpoints A-C and
+left the team before the final project.
 
-- Instrument: AAPL - Apple Inc.
-- Benchmark: SP500 - S&P 500
-- Lookback: 1 month
-- Interval: Daily
-
-## Provider and mode
-
-Final provider: **Bloomberg stage - APPROVED_SAMPLE**
-
-- Data: `data/sample/bloomberg_reference_sample.json` (instructor-approved teaching fixture)
-- Live Bloomberg connectivity is **not** demonstrated.
-- The Yahoo Finance provider (`src/providers/yahoo_provider.py`, TD08) is kept in the repository and needs internet access.
-
-## Installation
+## Quick start (clean Linux box)
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate      # Linux, macOS, WSL
-# .venv\Scripts\activate       # Windows PowerShell
-python -m pip install -r requirements.txt
+git clone https://github.com/Russell-9/esilv-marketpulse-g04-groupe20.git
+cd esilv-marketpulse-g04-groupe20
+./scripts/run.sh
 ```
 
-## Run
+`scripts/run.sh` creates `.venv` if needed, installs `requirements.txt` and starts
+the dashboard on http://127.0.0.1:8050 (stop with Ctrl+C).
+On Ubuntu, `python3-venv` must be installed.
 
-From the repository root:
+## Features
 
-```bash
-python src/main.py          # terminal output
-python src/dashboard.py     # dashboard on http://127.0.0.1:8050 (stop with Ctrl+C)
-```
+- Instrument picker: AAPL, MSFT, NVDA, compared with SP500 (S&P 500)
+- Performance: period return, relative performance, base 100 chart
+- Risk: annualised volatility and max drawdown
+- Auto refresh every 60 seconds (`dcc.Interval`), with the last update time
+- The page never crashes: if no data is available, a red message is shown
 
-With the approved sample, the terminal shows: AAPL +6.48%, SP500 +2.15%,
-relative performance +4.33 percentage points.
+## Data layer
+
+One interface for the whole app: `get_prices(ticker)` in `src/data_layer.py`.
+
+1. Cache: `data/cache/<ticker>.json`, reused for 15 minutes (git-ignored)
+2. Yahoo Finance (live, needs internet)
+3. Bloomberg stage - APPROVED_SAMPLE (`src/providers/bloomberg_provider.py`;
+   the LIVE path is written but only runs in the instructor-approved environment)
+4. Local CSV sample (`data/sample/prices.csv`)
+
+Each source runs in `try/except`: the first one that works wins.
+The dashboard shows which source answered, for example `AAPL: yahoo (cache)`.
 
 ## Architecture
 
 ```text
-src/providers/   provider-specific acquisition -> canonical rows
-src/analytics.py alignment, period return, base 100, relative performance
-src/main.py      build_market_snapshot() + terminal output
-src/dashboard.py Dash presentation of the same snapshot
+src/providers/    Yahoo and Bloomberg adapters -> canonical rows
+src/data_layer.py get_prices(): cache + fallback between providers
+src/analytics.py  alignment, returns, base 100, volatility, max drawdown
+src/main.py       build_market_snapshot(ticker) + terminal output
+src/dashboard.py  Dash app: dropdown, auto refresh, charts
+scripts/run.sh    one command to install and run
 ```
+
+Terminal version: `python src/main.py` (from the repository root, inside `.venv`).
 
 ## Environment constraints
 
@@ -78,6 +81,10 @@ ruff check .
 ruff format --check .
 pytest -q
 ```
+
+Note: on 30 December 2026, GitHub-hosted runners stayed in "Waiting for a runner"
+for hours. PRs from #34 onwards were merged after running the same checks locally
+(screenshots in the PRs), and the `v1.0.0` tag was created manually.
 
 ## Evidence
 

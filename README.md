@@ -83,8 +83,9 @@ pytest -q
 ```
 
 Note: on 30 December 2026, GitHub-hosted runners stayed in "Waiting for a runner"
-for hours. PRs from #34 onwards were merged after running the same checks locally
-(screenshots in the PRs), and the `v1.0.0` tag was created manually.
+for hours. PRs #34 to #40 were merged after running the same checks locally
+(screenshots in the PRs). The runners came back at 22:15: #41 and the `v1.0.0`
+release went through the normal CI and release workflows.
 
 ## Evidence
 

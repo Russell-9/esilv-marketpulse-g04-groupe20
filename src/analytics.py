@@ -60,3 +60,31 @@ def calculate_daily_returns(prices):
         )
 
     return returns
+
+
+
+
+def calculate_volatility(prices, periods_per_year=252):
+    returns = [row["return"] for row in calculate_daily_returns(prices)]
+    if len(returns) < 2:
+        raise ValueError("need at least 3 prices to compute volatility")
+
+    mean = sum(returns) / len(returns)
+    variance = sum((r - mean) ** 2 for r in returns) / (len(returns) - 1)
+
+    return variance**0.5 * periods_per_year**0.5
+
+
+def calculate_max_drawdown(prices):
+    if not prices:
+        raise ValueError("prices must not be empty")
+
+    peak = prices[0]["close"]
+    worst = 0.0
+
+    for row in prices:
+        peak = max(peak, row["close"])
+        drawdown = (row["close"] / peak - 1) * 100
+        worst = min(worst, drawdown)
+
+    return worst

@@ -1,6 +1,6 @@
 """One data interface for the whole app: get_prices(ticker).
 
-Order: fresh cache -> Bloomberg -> Yahoo Finance -> local sample CSV.
+Order: fresh cache -> Yahoo Finance (live) -> Bloomberg approved sample -> local CSV.
 The first source that works wins, and its result is saved in the cache.
 """
 
@@ -49,7 +49,7 @@ def from_bloomberg(ticker):
 
 
 def from_yahoo(ticker):
-    return fetch_yahoo_prices(YAHOO_SYMBOLS[ticker], ticker)
+    return fetch_yahoo_prices(YAHOO_SYMBOLS.get(ticker, ticker), ticker)
 
 
 def from_sample_csv(ticker, path=SAMPLE_CSV):
@@ -73,8 +73,8 @@ def from_sample_csv(ticker, path=SAMPLE_CSV):
 
 
 SOURCES = [
-    ("bloomberg", from_bloomberg),
     ("yahoo", from_yahoo),
+    ("bloomberg", from_bloomberg),
     ("sample_csv", from_sample_csv),
 ]
 

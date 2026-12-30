@@ -1,6 +1,3 @@
-import json
-from pathlib import Path
-
 from analytics import (
     align_series,
     calculate_base_100,
@@ -9,47 +6,49 @@ from analytics import (
     calculate_relative_performance,
     calculate_volatility,
 )
-from providers.bloomberg_provider import fetch_bloomberg_prices, provider_label
+from data_layer import get_prices
 
-DATA_DIR = Path("data/sample")
+# Instruments the user can pick in the dashboard
+INSTRUMENTS = {
+    "AAPL": "Apple Inc.",
+    "MSFT": "Microsoft Corp.",
+    "NVDA": "NVIDIA Corp.",
+}
+BENCHMARK = {"ticker": "SP500", "name": "S&P 500"}
 
-# These starter values mirror config/settings.yml.
-# settings.yml is a human-readable configuration contract in the CORE.
-# Parsing YAML is optional and is not required by the 18-hour lab sequence.
 LOOKBACK_LABEL = "1 month"
 INTERVAL_LABEL = "Daily"
 
 
-def load_instruments():
-    with open(DATA_DIR / "instruments.json", encoding="utf-8") as file:
-        return json.load(file)
+def build_market_snapshot(instrument_ticker="AAPL"):
+    if instrument_ticker not in INSTRUMENTS:
+        raise ValueError(f"Unknown instrument: {instrument_ticker}")
 
+    instrument = {"ticker": instrument_ticker, "name": INSTRUMENTS[instrument_ticker]}
+    benchmark = BENCHMARK
 
-def build_market_snapshot():
-    instruments = load_instruments()
-    instrument = instruments["instrument"]
-    benchmark = instruments["benchmark"]
-
-    instrument_prices = fetch_bloomberg_prices(instrument["ticker"])
-    benchmark_prices = fetch_bloomberg_prices(benchmark["ticker"])
+    # one data interface: the app never knows which provider answered
+    instrument_prices, instrument_source = get_prices(instrument["ticker"])
+    benchmark_prices, benchmark_source = get_prices(benchmark["ticker"])
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
         benchmark_prices,
     )
 
-    if not aligned_instrument:
-        raise ValueError("No common dates between instrument and benchmark")
+    if len(aligned_instrument) < 3:
+        raise ValueError("Not enough common dates between instrument and benchmark")
 
     instrument_return = calculate_period_return(aligned_instrument)
     benchmark_return = calculate_period_return(aligned_benchmark)
 
     return {
-        "provider": provider_label(),
+        "provider": f"{instrument['ticker']}: {instrument_source} | "
+        f"{benchmark['ticker']}: {benchmark_source}",
         "lookback": LOOKBACK_LABEL,
         "interval": INTERVAL_LABEL,
-        "instrument": {"ticker": instrument["ticker"], "name": instrument["name"]},
-        "benchmark": {"ticker": benchmark["ticker"], "name": benchmark["name"]},
+        "instrument": instrument,
+        "benchmark": benchmark,
         "instrument_return": instrument_return,
         "benchmark_return": benchmark_return,
         "relative_performance": calculate_relative_performance(
@@ -71,42 +70,18 @@ def main():
     instrument = snapshot["instrument"]
     benchmark = snapshot["benchmark"]
     instrument_base_100 = snapshot["instrument_base_100"]
-    benchmark_base_100 = snapshot["benchmark_base_100"]
 
     print("=== MarketPulse ===")
-    print()
-    print("Provider")
-    print(snapshot["provider"])
-    print()
-    print("Market configuration")
-    print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
-    print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
-    print(f"Period     : {snapshot['lookback']}")
-    print(f"Interval   : {snapshot['interval']}")
-    print(f"First date : {instrument_base_100[0]['date']}")
-    print(f"Last date  : {instrument_base_100[-1]['date']}")
-    print(f"Common observations : {len(instrument_base_100)}")
-    print()
-    print(f"Instrument return : {snapshot['instrument_return']:+.2f}%")
-    print(f"Benchmark return  : {snapshot['benchmark_return']:+.2f}%")
-    print()
-    print("Relative performance")
-    print(
-        f"{instrument['ticker']} vs {benchmark['ticker']} : "
-        f"{snapshot['relative_performance']:+.2f} percentage points"
-    )
-    print()
-    print("Base 100")
-    print(
-        f"{instrument['ticker']:<5} : "
-        f"{instrument_base_100[0]['value']:.2f} -> "
-        f"{instrument_base_100[-1]['value']:.2f}"
-    )
-    print(
-        f"{benchmark['ticker']:<5} : "
-        f"{benchmark_base_100[0]['value']:.2f} -> "
-        f"{benchmark_base_100[-1]['value']:.2f}"
-    )
+    print(f"Data source : {snapshot['provider']}")
+    print(f"Instrument  : {instrument['ticker']} - {instrument['name']}")
+    print(f"Benchmark   : {benchmark['ticker']} - {benchmark['name']}")
+    print(f"First date  : {instrument_base_100[0]['date']}")
+    print(f"Last date   : {instrument_base_100[-1]['date']}")
+    print(f"Instrument return    : {snapshot['instrument_return']:+.2f}%")
+    print(f"Benchmark return     : {snapshot['benchmark_return']:+.2f}%")
+    print(f"Relative performance : {snapshot['relative_performance']:+.2f} pts")
+    print(f"Volatility           : {snapshot['instrument_volatility']:.2f}%")
+    print(f"Max drawdown         : {snapshot['instrument_max_drawdown']:.2f}%")
 
 
 if __name__ == "__main__":

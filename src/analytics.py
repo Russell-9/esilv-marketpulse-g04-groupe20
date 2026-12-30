@@ -62,8 +62,6 @@ def calculate_daily_returns(prices):
     return returns
 
 
-
-
 def calculate_volatility(prices, periods_per_year=252):
     returns = [row["return"] for row in calculate_daily_returns(prices)]
     if len(returns) < 2:

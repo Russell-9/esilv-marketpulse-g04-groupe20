@@ -1,8 +1,10 @@
 def index_by_date(prices):
+    """Map each date to its row, to find a price by date quickly."""
     return {row["date"]: row for row in prices}
 
 
 def align_series(instrument_prices, benchmark_prices):
+    """Keep only the dates present in both series, sorted, so they can be compared."""
     instrument_by_date = index_by_date(instrument_prices)
     benchmark_by_date = index_by_date(benchmark_prices)
 
@@ -16,6 +18,7 @@ def align_series(instrument_prices, benchmark_prices):
 
 
 def calculate_period_return(prices):
+    """Return over the period in %: (last close / first close - 1) * 100."""
     if not prices:
         raise ValueError("prices must not be empty")
 
@@ -26,10 +29,12 @@ def calculate_period_return(prices):
 
 
 def calculate_relative_performance(instrument_return, benchmark_return):
+    """Instrument return minus benchmark return, in percentage points."""
     return instrument_return - benchmark_return
 
 
 def calculate_base_100(prices):
+    """Rescale closes so the first day is 100, to compare two series on one chart."""
     first_close = prices[0]["close"]
     result = []
 
@@ -46,6 +51,7 @@ def calculate_base_100(prices):
 
 
 def calculate_daily_returns(prices):
+    """Day-to-day return in % for each date after the first one."""
     returns = []
 
     for index in range(1, len(prices)):

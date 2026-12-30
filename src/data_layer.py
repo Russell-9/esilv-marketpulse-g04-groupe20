@@ -21,10 +21,12 @@ SAMPLE_CSV = Path("data/sample/prices.csv")
 
 
 def cache_path(ticker, cache_dir=CACHE_DIR):
+    """File where the cached prices of one ticker are stored."""
     return Path(cache_dir) / f"{ticker}.json"
 
 
 def load_cache(ticker, cache_dir=CACHE_DIR, max_age=CACHE_MAX_AGE_SECONDS):
+    """Return the cached payload if it exists and is fresh enough, else None."""
     path = cache_path(ticker, cache_dir)
     if not path.exists():
         return None
@@ -35,6 +37,7 @@ def load_cache(ticker, cache_dir=CACHE_DIR, max_age=CACHE_MAX_AGE_SECONDS):
 
 
 def save_cache(ticker, payload, cache_dir=CACHE_DIR):
+    """Write the prices and the name of the source that produced them."""
     path = cache_path(ticker, cache_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as file:
@@ -45,14 +48,17 @@ def save_cache(ticker, payload, cache_dir=CACHE_DIR):
 
 
 def from_bloomberg(ticker):
+    """Bloomberg stage (APPROVED_SAMPLE): only knows the tickers of the sample."""
     return fetch_bloomberg_prices(ticker)
 
 
 def from_yahoo(ticker):
+    """Yahoo Finance live data, last month, daily; needs internet."""
     return fetch_yahoo_prices(YAHOO_SYMBOLS.get(ticker, ticker), ticker)
 
 
 def from_sample_csv(ticker, path=SAMPLE_CSV):
+    """Last-resort offline source: the rows of data/sample/prices.csv."""
     with open(path, encoding="utf-8") as file:
         rows = [
             {
